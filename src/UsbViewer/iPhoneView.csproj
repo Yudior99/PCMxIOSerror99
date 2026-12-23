@@ -9,10 +9,11 @@
     <PlatformTarget>x64</PlatformTarget>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <RootNamespace>IPhoneView</RootNamespace>
-    <AssemblyName>iPhoneView</AssemblyName>
+    <AssemblyName>Yudior</AssemblyName>
     <Version>1.0.10</Version>
-    <AssemblyTitle>PCM x IOS</AssemblyTitle>
-    <Product>PCM x IOS</Product>
+    <AssemblyTitle>Yudior</AssemblyTitle>
+    <Product>Yudior</Product>
+    <Copyright>Copyright (c) 2026 PCMxIOS; based on iPhoneMirror, Copyright (c) 2026 RayrenSX and third-party contributors</Copyright>
     <ApplicationIcon>Assets\iPhoneView.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>

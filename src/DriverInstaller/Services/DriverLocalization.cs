@@ -24,7 +24,7 @@ internal static class DriverLocalization
     internal static void Initialize(IReadOnlyList<string> arguments)
     {
         var requested = ReadArgument(arguments) ??
-            (File.Exists(Path.Combine(AppContext.BaseDirectory, "iPhoneView.exe"))
+            (File.Exists(Path.Combine(AppContext.BaseDirectory, "Yudior.exe"))
                 ? Vietnamese : LoadConfiguredLanguage());
         Language = ResolveLanguage(requested);
         Culture = CultureInfo.GetCultureInfo(Language);

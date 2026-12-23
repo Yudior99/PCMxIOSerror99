@@ -70,6 +70,7 @@ try {
         'LICENSE'
         'THIRD_PARTY_NOTICES.md'
         'docs/USB_VIEWER.vi.md'
+        'NOTICE_YUDIOR.md'
     ) -Destination $OutputDirectory -Force
 
     $decoderDirectory = Join-Path $OutputDirectory 'Wireless'
@@ -91,7 +92,7 @@ try {
             Remove-Item -LiteralPath $standaloneDriverFile
         }
     }
-    Write-Host (Join-Path $OutputDirectory 'iPhoneView.exe')
+    Write-Host (Join-Path $OutputDirectory 'Yudior.exe')
 }
 finally {
     Pop-Location

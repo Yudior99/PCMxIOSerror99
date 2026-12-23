@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -74,6 +75,88 @@ public partial class MainWindow : Window
         _driverWindow.Show();
         UpdateButtons();
     }
+
+    private async void Repair_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy || _closing || _driverWindow is not null) return;
+        var needsDriverCheck = false;
+        Run(async () => needsDriverCheck = await RepairUsbAsync());
+        await _operation;
+        // Mở cửa sổ driver sau khi thao tác trước đã xong.
+        if (needsDriverCheck && !_closing) Settings_Click(sender, e);
+    }
+
+    // Trả về true nếu cần người dùng kiểm tra driver.
+    private async Task<bool> RepairUsbAsync()
+    {
+        ShowIdle("Đang tự sửa", "Đang đóng phiên cũ và dò lại iPhone.");
+        ResetViewerWindow();
+        if (await ReleaseSessionAsync() != 0)
+        {
+            ShowIdle("Cần cắm lại iPhone", "Rút và cắm lại iPhone, rồi bấm Tự sửa lỗi USB.");
+            return false;
+        }
+
+        await RefreshDevicesAsync();
+        if (_closing || Devices.Items.Count > 0) return false;
+
+        var environment = await Task.Run(NativeCore.ReadEnvironment);
+        if (environment.PhysicalAppleUsbDevices == 0)
+        {
+            ShowIdle("Windows chưa thấy iPhone",
+                "Đổi cáp dữ liệu hoặc cổng USB, mở khóa iPhone, rồi bấm Tự sửa lỗi USB.");
+            return false;
+        }
+
+        if (environment.AppleMobileDeviceServiceRunning == 0)
+        {
+            ShowIdle("Đang khởi động dịch vụ Apple", "Chọn Yes nếu Windows hỏi quyền quản trị.");
+            if (await RestartAppleServiceAsync())
+            {
+                await Task.Delay(3000);
+                await RefreshDevicesAsync();
+                if (_closing || Devices.Items.Count > 0) return false;
+            }
+        }
+
+        ShowIdle("Chưa sửa được",
+            "Trong cửa sổ driver, bấm Quét. Sau đó cắm lại iPhone và bấm Làm mới.");
+        return true;
+    }
+
+    private static async Task<bool> RestartAppleServiceAsync()
+    {
+        var powershell = System.IO.Path.Combine(Environment.SystemDirectory,
+            @"WindowsPowerShell\v1.0\powershell.exe");
+        var start = new ProcessStartInfo(powershell,
+            "-NoProfile -Command \"Restart-Service -Name 'Apple Mobile Device Service' -Force -ErrorAction Stop\"")
+        {
+            UseShellExecute = true,
+            Verb = "runas",
+            WindowStyle = ProcessWindowStyle.Hidden
+        };
+
+        try
+        {
+            using var process = Process.Start(start);
+            if (process is null) return false;
+            await process.WaitForExitAsync();
+            return process.ExitCode == 0;
+        }
+        catch (Win32Exception)
+        {
+            return false; // Người dùng từ chối quyền quản trị.
+        }
+    }
+
+    private void About_Click(object sender, RoutedEventArgs e) => MessageBox.Show(this,
+        "Yudior - bản sửa đổi ngày 23/12/2026 từ PCM x IOS.\n\n" +
+        "PCM x IOS: Copyright (c) 2026 PCMxIOS\n" +
+        "https://github.com/Hoaibaolms/PCMxIOSerror\n\n" +
+        "Dựa trên iPhoneMirror: Copyright (c) 2026 RayrenSX và các cộng tác viên\n" +
+        "https://github.com/RayrenSX/iPhoneMirror\n\n" +
+        "Giấy phép GPL-3.0, không kèm bảo hành. Xem LICENSE và THIRD_PARTY_NOTICES.md.",
+        "Nguồn và giấy phép");
 
     private void Capture_Click(object sender, RoutedEventArgs e)
     {
@@ -327,6 +410,7 @@ public partial class MainWindow : Window
             (_session != 0 || Devices.SelectedItem is Device);
         RefreshButton.IsEnabled = Devices.IsEnabled = ready && _session == 0;
         SettingsButton.IsEnabled = ready && _session == 0;
+        RepairButton.IsEnabled = ready && _driverWindow is null;
     }
 
     private void ShowIdle(string title, string? detail = null)

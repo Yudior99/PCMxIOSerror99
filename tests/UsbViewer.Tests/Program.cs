@@ -42,7 +42,7 @@ internal static class Program
         await Get<Task>(window, "_operation");
         window.Activate();
         Need(window.IsActive, "The test requires an active Windows desktop.");
-        Need(window.Title == "PCM x IOS", $"Unexpected window title: {window.Title}");
+        Need(window.Title == "Yudior", $"Unexpected window title: {window.Title}");
         Need(window.FindName("PcmButton") is null && window.FindName("PcmPanel") is null,
             "PCM UI elements should not exist in view-only mode.");
 
